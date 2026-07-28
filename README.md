@@ -1,50 +1,92 @@
-# Welcome to your Expo app 👋
+# Smart Study Planner
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Smart Study Planner is a mobile application made for students.
 
-## Get started
+The app helps students create study tasks, manage deadlines, track progress, receive reminders, and organize their study schedule.
 
-1. Install dependencies
+This project was created for the module:
 
-   ```bash
-   npm install
-   ```
+**BIT4.6A – Advanced Mobile Development**
 
-2. Start the app
+## Student Information
 
-   ```bash
-   npx expo start
-   ```
+- Student Name: Chetan Teji
+- Semester: SS 2026
+- Project Type: Individual Final Practical Project
 
-In the output, you'll find options to open the app in a
+---
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Project Overview
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Smart Study Planner helps students manage their daily study work.
 
-## Get a fresh project
+Users can create tasks, edit tasks, delete tasks, and mark tasks as completed.
 
-When you're ready, run:
+The application also includes a calendar, progress tracking, weather information, notifications, motivational quotes, achievements, recent activity, and theme support.
 
-```bash
-npm run reset-project
-```
+All task data is saved locally on the device.
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## Main Features
 
-To learn more about developing your project with Expo, look at the following resources:
+- Create study tasks
+- Edit existing tasks
+- Delete tasks
+- Mark tasks as completed
+- Search tasks
+- Filter tasks
+- Sort tasks
+- View tasks in a calendar
+- Track completed and pending tasks
+- View study progress
+- Receive local notifications
+- View current weather
+- Get weather-based study suggestions
+- View daily motivational quotes
+- View achievements and badges
+- View recent activity
+- Use Light Mode and Dark Mode
+- Save data locally using AsyncStorage
+- Handle loading and error states
+- Responsive user interface
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+---
 
-## Join the community
+## Technologies Used
 
-Join our community of developers creating universal apps.
+- React Native
+- Expo
+- Expo Router
+- TypeScript
+- React Context API
+- AsyncStorage
+- Expo Notifications
+- Expo Location
+- Open-Meteo Weather API
+- Git and GitHub
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+## Technical Requirements Checklist
+
+### Navigation Across Multiple Screens
+
+Implemented using Expo Router.
+
+Main screens include:
+
+- Home
+- Tasks
+- Add Task
+- Task Details
+- Calendar
+- Progress
+- Notifications
+- Profile
+- Settings
+
+Main location:
+
+```text
+app/

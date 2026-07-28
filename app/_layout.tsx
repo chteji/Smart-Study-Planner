@@ -68,6 +68,9 @@ import {
   useAppTheme,
 } from '../src/hooks/useAppTheme';
 
+import { LinearGradient } from "expo-linear-gradient";
+
+
 import {
   addTaskNotificationResponseListener,
   clearNotificationBadge,
@@ -399,44 +402,44 @@ function RootNavigator() {
   }
 
   return (
-    <ThemeProvider
-      value={navigationTheme}
+  <ThemeProvider value={navigationTheme}>
+    <LinearGradient
+      colors={
+        isDark
+          ? ["#0F172A", "#1E293B", "#312E81"]
+          : ["#2563EB", "#7C3AED", "#06B6D4"]
+      }
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ flex: 1 }}
     >
       <StatusBar
         style={statusBarStyle}
-        backgroundColor={
-          colors.background
-        }
+        backgroundColor="transparent"
       />
 
       <Stack
         screenOptions={{
-          /**
-           * Every route will create its own visible page header where
-           * required. The default Stack header is disabled.
-           */
           headerShown: false,
 
           contentStyle: {
-            backgroundColor:
-              colors.background,
+            backgroundColor: "transparent",
           },
 
-          animation:
-            'slide_from_right',
+          animation: "slide_from_right",
         }}
       >
         <Stack.Screen
           name="index"
           options={{
-            animation: 'none',
+            animation: "none",
           }}
         />
 
         <Stack.Screen
           name="welcome"
           options={{
-            animation: 'fade',
+            animation: "fade",
             gestureEnabled: false,
           }}
         />
@@ -444,13 +447,14 @@ function RootNavigator() {
         <Stack.Screen
           name="(tabs)"
           options={{
-            animation: 'fade',
+            animation: "fade",
             gestureEnabled: false,
           }}
         />
       </Stack>
-    </ThemeProvider>
-  );
+    </LinearGradient>
+  </ThemeProvider>
+);
 }
 
 /**

@@ -36,6 +36,7 @@ import {
 import {
     ActivityIndicator,
     Alert,
+    Animated,
     Pressable,
     RefreshControl,
     ScrollView,
@@ -121,6 +122,50 @@ type IoniconName =
 /**
  * Result returned by the local weather Hook.
  */
+
+const DAILY_MOTIVATION = [
+  {
+    text: 'Small progress every day adds up to big results.',
+    author: 'Study Planner',
+  },
+  {
+    text: 'Focus on the next useful step, not the entire staircase.',
+    author: 'Study Planner',
+  },
+  {
+    text: 'Consistency turns difficult subjects into familiar ones.',
+    author: 'Study Planner',
+  },
+  {
+    text: 'A focused hour today saves stressful hours tomorrow.',
+    author: 'Study Planner',
+  },
+  {
+    text: 'You do not need perfect motivation. You only need to begin.',
+    author: 'Study Planner',
+  },
+  {
+    text: 'Finish one important task before starting five new ones.',
+    author: 'Study Planner',
+  },
+  {
+    text: 'Your future confidence is built by today’s preparation.',
+    author: 'Study Planner',
+  },
+] as const;
+
+const getDailyMotivation = () => {
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor(
+    (now.getTime() - startOfYear.getTime()) / 86_400_000
+  );
+
+  return DAILY_MOTIVATION[
+    dayOfYear % DAILY_MOTIVATION.length
+  ];
+};
+
 interface DashboardWeatherState {
   /**
    * Current weather result from the service.
@@ -421,6 +466,36 @@ export default function DashboardScreen() {
     setIsRefreshing,
   ] = useState(false);
 
+
+  const dashboardOpacity = useRef(
+    new Animated.Value(0)
+  ).current;
+
+  const dashboardTranslateY = useRef(
+    new Animated.Value(18)
+  ).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(dashboardOpacity, {
+        toValue: 1,
+        duration: 450,
+        useNativeDriver: true,
+      }),
+      Animated.spring(dashboardTranslateY, {
+        toValue: 0,
+        speed: 14,
+        bounciness: 4,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [dashboardOpacity, dashboardTranslateY]);
+
+  const dailyMotivation = useMemo(
+    () => getDailyMotivation(),
+    []
+  );
+
   /**
    * Create theme-aware styles only when the active colours change.
    */
@@ -464,6 +539,86 @@ export default function DashboardScreen() {
       [tasks]
     );
 
+
+  const recentActivity = useMemo(() => {
+    return [...tasks]
+      .map((task) => {
+        const latestTimestamp =
+          task.completedAt ?? task.updatedAt ?? task.createdAt;
+
+        return {
+          id: task.id,
+          title: task.title,
+          timestamp: latestTimestamp,
+          isCompleted: task.isCompleted,
+          icon: task.isCompleted
+            ? ('checkmark-circle-outline' as IoniconName)
+            : ('create-outline' as IoniconName),
+          label: task.isCompleted
+            ? 'Task completed'
+            : task.updatedAt !== task.createdAt
+              ? 'Task updated'
+              : 'Task created',
+        };
+      })
+      .sort(
+        (first, second) =>
+          new Date(second.timestamp).getTime() -
+          new Date(first.timestamp).getTime()
+      )
+      .slice(0, 4);
+  }, [tasks]);
+
+  const achievements = useMemo(() => {
+    const completedCount = statistics.completed;
+    const completionRate = statistics.completionPercentage;
+    const completedDates = new Set(
+      tasks
+        .filter((task) => task.completedAt)
+        .map((task) =>
+          new Date(task.completedAt as string).toDateString()
+        )
+    );
+
+    return [
+      {
+        id: 'first-task',
+        title: 'First Step',
+        description: 'Complete your first task',
+        icon: 'rocket-outline' as IoniconName,
+        unlocked: completedCount >= 1,
+      },
+      {
+        id: 'five-tasks',
+        title: 'Momentum',
+        description: 'Complete 5 tasks',
+        icon: 'flash-outline' as IoniconName,
+        unlocked: completedCount >= 5,
+      },
+      {
+        id: 'ten-tasks',
+        title: 'Study Star',
+        description: 'Complete 10 tasks',
+        icon: 'star-outline' as IoniconName,
+        unlocked: completedCount >= 10,
+      },
+      {
+        id: 'three-days',
+        title: 'Consistent',
+        description: 'Study on 3 different days',
+        icon: 'flame-outline' as IoniconName,
+        unlocked: completedDates.size >= 3,
+      },
+      {
+        id: 'perfect-progress',
+        title: 'Perfect Planner',
+        description: 'Reach 100% completion',
+        icon: 'trophy-outline' as IoniconName,
+        unlocked: statistics.total > 0 && completionRate === 100,
+      },
+    ];
+  }, [statistics, tasks]);
+
   /**
    * Calculate the user's first name once per display-name change.
    */
@@ -491,8 +646,8 @@ export default function DashboardScreen() {
    */
   const openTaskList =
     useCallback((): void => {
-      router.push(
-        '/tasks' as Href
+      router.navigate(
+        '/(tabs)/tasks' as Href
       );
     }, [router]);
 
@@ -511,8 +666,8 @@ export default function DashboardScreen() {
    */
   const openSettings =
     useCallback((): void => {
-      router.push(
-        '/settings' as Href
+      router.navigate(
+        '/(tabs)/settings' as Href
       );
     }, [router]);
 
@@ -679,10 +834,18 @@ export default function DashboardScreen() {
           />
         }
       >
-        <View
-          style={
-            styles.maximumWidthContainer
-          }
+        <Animated.View
+          style={[
+            styles.maximumWidthContainer,
+            {
+              opacity: dashboardOpacity,
+              transform: [
+                {
+                  translateY: dashboardTranslateY,
+                },
+              ],
+            },
+          ]}
         >
           {/* ======================================================
               DASHBOARD HEADER
@@ -755,6 +918,51 @@ export default function DashboardScreen() {
               </LinearGradient>
             </Pressable>
           </View>
+
+          {/* ======================================================
+              DAILY MOTIVATION
+          ====================================================== */}
+          <LinearGradient
+            colors={
+              isDark
+                ? ['#24264A', '#1E4050']
+                : ['#F3F0FF', '#E8F7FF']
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.motivationCard}
+          >
+            <View
+              style={[
+                styles.motivationIcon,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(255,255,255,0.10)'
+                    : 'rgba(98,91,246,0.10)',
+                },
+              ]}
+            >
+              <Ionicons
+                name="sparkles-outline"
+                size={22}
+                color={colors.primary}
+              />
+            </View>
+
+            <View style={styles.motivationTextArea}>
+              <Text style={styles.motivationLabel}>
+                DAILY MOTIVATION
+              </Text>
+
+              <Text style={styles.motivationText}>
+                “{dailyMotivation.text}”
+              </Text>
+
+              <Text style={styles.motivationAuthor}>
+                — {dailyMotivation.author}
+              </Text>
+            </View>
+          </LinearGradient>
 
           {/* ======================================================
               TASK ERROR
@@ -1229,6 +1437,189 @@ export default function DashboardScreen() {
           )}
 
           {/* ======================================================
+              ACHIEVEMENTS
+          ====================================================== */}
+          <SectionHeader title="Achievements" />
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.achievementsRow}
+          >
+            {achievements.map((achievement) => (
+              <View
+                key={achievement.id}
+                style={[
+                  styles.achievementCard,
+                  {
+                    backgroundColor: achievement.unlocked
+                      ? colors.primarySoft
+                      : colors.surfaceSecondary,
+                    borderColor: achievement.unlocked
+                      ? colors.primary
+                      : colors.border,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.achievementIcon,
+                    {
+                      backgroundColor: achievement.unlocked
+                        ? colors.primary
+                        : colors.border,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name={achievement.icon}
+                    size={22}
+                    color={achievement.unlocked
+                      ? colors.textOnPrimary
+                      : colors.textMuted}
+                  />
+                </View>
+
+                <Text
+                  style={[
+                    styles.achievementTitle,
+                    {
+                      color: achievement.unlocked
+                        ? colors.text
+                        : colors.textMuted,
+                    },
+                  ]}
+                >
+                  {achievement.title}
+                </Text>
+
+                <Text
+                  style={[
+                    styles.achievementDescription,
+                    { color: colors.textSecondary },
+                  ]}
+                >
+                  {achievement.description}
+                </Text>
+
+                <View style={styles.achievementStatusRow}>
+                  <Ionicons
+                    name={achievement.unlocked
+                      ? 'checkmark-circle'
+                      : 'lock-closed-outline'}
+                    size={15}
+                    color={achievement.unlocked
+                      ? colors.success
+                      : colors.textMuted}
+                  />
+                  <Text
+                    style={[
+                      styles.achievementStatusText,
+                      {
+                        color: achievement.unlocked
+                          ? colors.success
+                          : colors.textMuted,
+                      },
+                    ]}
+                  >
+                    {achievement.unlocked ? 'Unlocked' : 'Locked'}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+
+          {/* ======================================================
+              RECENT ACTIVITY
+          ====================================================== */}
+          <SectionHeader title="Recent activity" />
+
+          {recentActivity.length > 0 ? (
+            <View
+              style={[
+                styles.activityCard,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              {recentActivity.map((activity, index) => (
+                <Pressable
+                  key={`${activity.id}-${activity.timestamp}`}
+                  onPress={() => openTask(activity.id)}
+                  style={({ pressed }) => [
+                    styles.activityRow,
+                    index < recentActivity.length - 1 && {
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderBottomColor: colors.border,
+                    },
+                    pressed && styles.pressedControl,
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.activityIcon,
+                      {
+                        backgroundColor: activity.isCompleted
+                          ? colors.successSoft
+                          : colors.infoSoft,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name={activity.icon}
+                      size={20}
+                      color={activity.isCompleted
+                        ? colors.success
+                        : colors.info}
+                    />
+                  </View>
+
+                  <View style={styles.activityTextArea}>
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.activityTitle,
+                        { color: colors.text },
+                      ]}
+                    >
+                      {activity.title}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.activitySubtitle,
+                        { color: colors.textSecondary },
+                      ]}
+                    >
+                      {activity.label} · {new Intl.DateTimeFormat('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      }).format(new Date(activity.timestamp))}
+                    </Text>
+                  </View>
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <EmptyState
+              icon="time-outline"
+              title="No activity yet"
+              description="Create, update or complete a task and it will appear here."
+              buttonLabel="Add task"
+              onButtonPress={openAddTask}
+            />
+          )}
+
+          {/* ======================================================
               QUICK ACTIONS
           ====================================================== */}
           <SectionHeader
@@ -1290,7 +1681,7 @@ export default function DashboardScreen() {
               styles.bottomSpacing
             }
           />
-        </View>
+        </Animated.View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -3199,6 +3590,55 @@ const createStyles = (
       fontWeight: '700',
     },
 
+    motivationCard: {
+      width: '100%',
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 16,
+      marginBottom: 16,
+      ...SHADOWS.small,
+    },
+
+    motivationIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 13,
+    },
+
+    motivationTextArea: {
+      flex: 1,
+    },
+
+    motivationLabel: {
+      color: colors.primary,
+      fontSize: 10,
+      lineHeight: 14,
+      fontWeight: '800',
+      letterSpacing: 1,
+    },
+
+    motivationText: {
+      marginTop: 5,
+      color: colors.text,
+      fontSize: 14,
+      lineHeight: 21,
+      fontWeight: '700',
+    },
+
+    motivationAuthor: {
+      marginTop: 5,
+      color: colors.textSecondary,
+      fontSize: 11,
+      lineHeight: 16,
+      fontWeight: '600',
+    },
+
     statisticsGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -3266,6 +3706,97 @@ const createStyles = (
       justifyContent:
         'space-between',
       rowGap: 12,
+    },
+
+
+    achievementsRow: {
+      gap: 12,
+      paddingRight: 4,
+    },
+
+    achievementCard: {
+      width: 154,
+      minHeight: 176,
+      borderWidth: 1,
+      borderRadius: 20,
+      padding: 14,
+      ...SHADOWS.small,
+    },
+
+    achievementIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 12,
+    },
+
+    achievementTitle: {
+      fontSize: 14,
+      fontWeight: '800',
+    },
+
+    achievementDescription: {
+      marginTop: 5,
+      fontSize: 11,
+      lineHeight: 16,
+      minHeight: 34,
+    },
+
+    achievementStatusRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      marginTop: 12,
+    },
+
+    achievementStatusText: {
+      fontSize: 10,
+      fontWeight: '800',
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    },
+
+    activityCard: {
+      borderWidth: 1,
+      borderRadius: 20,
+      overflow: 'hidden',
+      ...SHADOWS.small,
+    },
+
+    activityRow: {
+      minHeight: 76,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+    },
+
+    activityIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+
+    activityTextArea: {
+      flex: 1,
+      marginRight: 8,
+    },
+
+    activityTitle: {
+      fontSize: 13,
+      fontWeight: '800',
+    },
+
+    activitySubtitle: {
+      marginTop: 4,
+      fontSize: 10,
+      lineHeight: 15,
+      fontWeight: '500',
     },
 
     bottomSpacing: {

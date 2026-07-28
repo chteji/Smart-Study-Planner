@@ -27,9 +27,63 @@
  * required.
  */
 
-import { Platform } from 'react-native';
+import {
+    LogBox,
+    Platform,
+} from 'react-native';
 
-import * as Notifications from 'expo-notifications';
+import type {
+    DateTriggerInput,
+    NotificationPermissionsStatus,
+    NotificationRequest,
+    NotificationResponse,
+    TimeIntervalTriggerInput,
+} from 'expo-notifications';
+
+/**
+ * Expo Go on Android SDK 53+ prints a development warning because
+ * remote push notifications are unavailable. This application uses
+ * local scheduled notifications only.
+ */
+const EXPO_GO_PUSH_WARNING =
+  'expo-notifications: Android Push notifications';
+
+LogBox.ignoreLogs([
+  EXPO_GO_PUSH_WARNING,
+  'Android Push notifications (remote notifications)',
+]);
+
+/**
+ * Load expo-notifications after temporarily filtering only the known
+ * Expo Go remote-push warning. Other errors are still displayed.
+ */
+const originalConsoleError = console.error;
+
+console.error = (...argumentsToLog: unknown[]): void => {
+  const message = argumentsToLog
+    .map((value) =>
+      typeof value === 'string'
+        ? value
+        : String(value)
+    )
+    .join(' ');
+
+  if (
+    message.includes(EXPO_GO_PUSH_WARNING) ||
+    message.includes(
+      'Android Push notifications (remote notifications)'
+    )
+  ) {
+    return;
+  }
+
+  originalConsoleError(...argumentsToLog);
+};
+
+const Notifications: typeof import('expo-notifications') =
+  require('expo-notifications');
+
+console.error = originalConsoleError;
 
 import type { StudyTask } from '../types';
 
@@ -167,7 +221,7 @@ export interface ScheduleTaskReminderOptions {
 /**
  * Information extracted after a user taps a task reminder.
  */
-export interface TaskNotificationData {
+export interface TaskNotificationData extends Record<string, unknown> {
   /**
    * Notification type stored in the notification payload.
    */
@@ -349,7 +403,7 @@ export const configureNotificationChannel =
  */
 const permissionResponseAllowsNotifications = (
   permission:
-    Notifications.NotificationPermissionsStatus
+    NotificationPermissionsStatus
 ): boolean => {
   if (Platform.OS === 'ios') {
     const iosAuthorizationStatus =
@@ -374,7 +428,7 @@ const permissionResponseAllowsNotifications = (
  */
 const normalizePermissionResult = (
   permission:
-    Notifications.NotificationPermissionsStatus
+    NotificationPermissionsStatus
 ): NotificationPermissionResult => {
   const granted =
     permissionResponseAllowsNotifications(permission);
@@ -688,7 +742,7 @@ export const scheduleTaskReminder = async (
      * A DATE trigger creates a one-time notification for the exact
      * reminder date selected by the user.
      */
-    const trigger: Notifications.DateTriggerInput =
+    const trigger: DateTriggerInput =
       {
         type:
           Notifications
@@ -832,7 +886,7 @@ export const replaceTaskReminder = async (
  */
 export const getAllScheduledNotifications =
   async (): Promise<
-    Notifications.NotificationRequest[]
+    NotificationRequest[]
   > => {
     if (!notificationsAreSupported()) {
       return [];
@@ -882,7 +936,7 @@ export const isNotificationScheduled = async (
  */
 const isTaskReminderNotification = (
   notification:
-    Notifications.NotificationRequest
+    NotificationRequest
 ): boolean => {
   const data =
     notification.content.data;
@@ -899,7 +953,7 @@ const isTaskReminderNotification = (
  */
 export const getScheduledTaskReminders =
   async (): Promise<
-    Notifications.NotificationRequest[]
+    NotificationRequest[]
   > => {
     const scheduledNotifications =
       await getAllScheduledNotifications();
@@ -970,7 +1024,7 @@ export const scheduleTestNotification =
     await configureNotificationChannel();
 
     try {
-      const trigger: Notifications.TimeIntervalTriggerInput =
+      const trigger: TimeIntervalTriggerInput =
         {
           type:
             Notifications
@@ -1096,7 +1150,7 @@ const isTaskNotificationData = (
  */
 export const getTaskDataFromNotificationResponse = (
   response:
-    Notifications.NotificationResponse
+    NotificationResponse
 ): TaskNotificationData | null => {
   const notificationData =
     response.notification.request.content.data;
@@ -1125,7 +1179,7 @@ export const addTaskNotificationResponseListener = (
   listener: (
     data: TaskNotificationData | null,
     response:
-      Notifications.NotificationResponse
+      NotificationResponse
   ) => void
 ): ReturnType<
   typeof Notifications.addNotificationResponseReceivedListener

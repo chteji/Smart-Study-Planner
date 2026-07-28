@@ -34,25 +34,25 @@
  */
 
 import {
-    useCallback,
-    useMemo,
+  useCallback,
+  useMemo,
 } from 'react';
 
 import {
-    useColorScheme,
+  useColorScheme,
 } from 'react-native';
 
 import {
-    APP_THEMES,
-    type ThemeColors,
+  APP_THEMES,
+  type ThemeColors,
 } from '../constants';
 
 import type {
-    ThemeMode,
+  ThemeMode,
 } from '../types';
 
 import {
-    useSettings,
+  useSettings,
 } from '../context/SettingsContext';
 
 /**
@@ -226,4 +226,4 @@ export function useAppTheme(): UseAppThemeResult {
 
     toggleTheme,
   };
-}
+} 

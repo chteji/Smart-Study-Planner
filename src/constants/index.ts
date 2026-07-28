@@ -625,43 +625,43 @@ export interface ThemeColors {
  * Light application colour palette.
  */
 export const LIGHT_COLORS: ThemeColors = {
-  background: '#F6F7FB',
+  background: '#F8FAFC',
   surface: '#FFFFFF',
-  surfaceSecondary: '#F0F2F8',
+  surfaceSecondary: '#F1F5F9',
   surfaceElevated: '#FFFFFF',
 
-  primary: '#625BF6',
-  primaryDark: '#4D46D7',
-  primarySoft: '#ECEBFF',
+  primary: '#6366F1',
+  primaryDark: '#4F46E5',
+  primarySoft: '#EEF2FF',
 
-  secondary: '#16A6A1',
-  secondarySoft: '#E2F7F5',
+  secondary: '#8B5CF6',
+  secondarySoft: '#F3E8FF',
 
-  text: '#171923',
-  textSecondary: '#4B5563',
-  textMuted: '#8A93A3',
+  text: '#0F172A',
+  textSecondary: '#475569',
+  textMuted: '#94A3B8',
   textOnPrimary: '#FFFFFF',
 
-  border: '#E4E7EE',
-  borderStrong: '#CDD2DD',
+  border: '#E2E8F0',
+  borderStrong: '#CBD5E1',
 
-  success: '#16A34A',
-  successSoft: '#E9F8EE',
+  success: '#22C55E',
+  successSoft: '#DCFCE7',
 
-  warning: '#D97706',
-  warningSoft: '#FFF3D6',
+  warning: '#F59E0B',
+  warningSoft: '#FEF3C7',
 
-  danger: '#DC2626',
-  dangerSoft: '#FDEBEC',
+  danger: '#EF4444',
+  dangerSoft: '#FEE2E2',
 
-  info: '#2563EB',
-  infoSoft: '#E8F0FF',
+  info: '#06B6D4',
+  infoSoft: '#CFFAFE',
 
-  disabled: '#C7CBD4',
-  overlay: 'rgba(17, 24, 39, 0.48)',
+  disabled: '#CBD5E1',
+  overlay: 'rgba(15,23,42,0.45)',
 
   tabBar: '#FFFFFF',
-  tabBarInactive: '#9299A8',
+  tabBarInactive: '#94A3B8',
 
   statusBarStyle: 'dark',
 };
@@ -670,43 +670,43 @@ export const LIGHT_COLORS: ThemeColors = {
  * Dark application colour palette.
  */
 export const DARK_COLORS: ThemeColors = {
-  background: '#0E1017',
-  surface: '#181B24',
-  surfaceSecondary: '#20242F',
-  surfaceElevated: '#252A36',
+  background: '#020617',
+  surface: '#0F172A',
+  surfaceSecondary: '#1E293B',
+  surfaceElevated: '#1E293B',
 
-  primary: '#8D88FF',
-  primaryDark: '#716BEA',
-  primarySoft: '#302E5E',
+  primary: '#8B5CF6',
+  primaryDark: '#7C3AED',
+  primarySoft: '#312E81',
 
-  secondary: '#42C8C1',
-  secondarySoft: '#1D4746',
+  secondary: '#38BDF8',
+  secondarySoft: '#083344',
 
-  text: '#F5F7FB',
-  textSecondary: '#C8CDD8',
-  textMuted: '#8F97A8',
+  text: '#F8FAFC',
+  textSecondary: '#CBD5E1',
+  textMuted: '#94A3B8',
   textOnPrimary: '#FFFFFF',
 
-  border: '#2D3240',
-  borderStrong: '#424858',
+  border: '#334155',
+  borderStrong: '#475569',
 
   success: '#4ADE80',
-  successSoft: '#1C472C',
+  successSoft: '#14532D',
 
   warning: '#FBBF24',
-  warningSoft: '#4B3A18',
+  warningSoft: '#78350F',
 
   danger: '#FB7185',
-  dangerSoft: '#4D252D',
+  dangerSoft: '#881337',
 
-  info: '#60A5FA',
-  infoSoft: '#203B60',
+  info: '#38BDF8',
+  infoSoft: '#164E63',
 
-  disabled: '#555D6D',
-  overlay: 'rgba(0, 0, 0, 0.68)',
+  disabled: '#475569',
+  overlay: 'rgba(0,0,0,0.72)',
 
-  tabBar: '#171A22',
-  tabBarInactive: '#7F8797',
+  tabBar: '#0F172A',
+  tabBarInactive: '#94A3B8',
 
   statusBarStyle: 'light',
 };
@@ -741,10 +741,10 @@ export const SPACING = {
  * Reusable border-radius scale.
  */
 export const BORDER_RADIUS = {
-  small: 8,
-  medium: 12,
-  large: 16,
-  extraLarge: 22,
+  small: 10,
+  medium: 16,
+  large: 22,
+  extraLarge: 28,
   pill: 999,
 } as const;
 
@@ -794,9 +794,9 @@ export const SHADOWS = {
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
   },
 
   medium: {
@@ -805,9 +805,9 @@ export const SHADOWS = {
       width: 0,
       height: 6,
     },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 5,
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 6,
   },
 
   large: {
@@ -816,9 +816,9 @@ export const SHADOWS = {
       width: 0,
       height: 12,
     },
-    shadowOpacity: 0.15,
-    shadowRadius: 22,
-    elevation: 9,
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    elevation: 10,
   },
 } as const;
 
